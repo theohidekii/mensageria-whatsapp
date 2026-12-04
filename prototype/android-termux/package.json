@@ -1,0 +1,16 @@
+{
+  "name": "mensageria-prototipo-android",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.mjs",
+    "relatorio": "node index.mjs relatorio"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.0.0-rc14",
+    "pino": "^10.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
