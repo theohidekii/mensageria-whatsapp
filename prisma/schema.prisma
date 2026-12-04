@@ -85,6 +85,7 @@ model Contact {
   remoteJidAlt String? // Alternate JID (e.g. Phone if JID is LID)
   profilePic  String?  @db.Text
   data        Json?    // Detailed contact data
+  lastChatAt  DateTime? // Última atividade vinda do histórico sincronizado
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -412,5 +413,29 @@ model BroadcastTemplate {
   updatedAt       DateTime  @updatedAt
 
   @@index([userId])
+  @@index([sessionId])
+}
+
+// Listas salvas para disparo: guardam o período; os números são calculados na hora
+model ContactList {
+  id        String   @id @default(cuid())
+  sessionId String   // WA session ID string
+  name      String
+  days      Int
+  createdAt DateTime @default(now())
+
+  @@index([sessionId])
+}
+
+// Base permanente de clientes: sem vínculo (FK) com a sessão, sobrevive à troca ou exclusão da conta
+model Client {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  name      String?
+  tag       String   @default("Cliente")
+  sessionId String   // última sessão WhatsApp em que apareceu
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([sessionId])
 }

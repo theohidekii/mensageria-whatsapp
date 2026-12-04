@@ -69,8 +69,4 @@ curl -s -X GET "$BASE_URL/scheduler?sessionId=api-test-1" \
   -H "x-api-key: $API_KEY" | head -c 500
 
 # 8. Check System Updates (Admin)
-sep "8. POST /system/check-updates"
-curl -s -X POST "$BASE_URL/system/check-updates" \
-  -H "x-api-key: $API_KEY" | head -c 500
-
 echo -e "\n\nDone."

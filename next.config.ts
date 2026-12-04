@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
     "jimp",
     "pino",
     "qrcode-terminal",
+    // Evita o bundling do systeminformation, que quebra o build no Windows
+    "systeminformation",
   ],
   turbopack: {
     root: path.resolve(__dirname),

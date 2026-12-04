@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Bot, ArrowRight, Loader2 } from "lucide-react";
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { LanguageSwitcher } from '@/components/language-switcher';
 
@@ -81,7 +80,7 @@ function LoginForm() {
             <Bot className="h-8 w-8" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">{t('login.title')}</h1>
-          <p className="text-muted-foreground mt-2">{t('login.subtitle', { appName: 'WA-AKG' })}</p>
+          <p className="text-muted-foreground mt-2">{t('login.subtitle', { appName: 'Mensageria' })}</p>
         </div>
 
         <div className="glass-panel rounded-3xl p-8 shadow-2xl shadow-black/5 dark:shadow-black/40">
@@ -145,12 +144,6 @@ function LoginForm() {
           </Form>
         </div>
 
-        <div className="mt-8 text-center text-sm text-muted-foreground">
-          {t('login.noAccount')}{" "}
-          <Link href="/auth/register" className="font-semibold text-primary hover:text-primary/80 transition-colors">
-            {t('login.createAccount')}
-          </Link>
-        </div>
       </div>
     </div>
   );

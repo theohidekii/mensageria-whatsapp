@@ -32,7 +32,7 @@ import { Badge } from "@/components/ui/badge";
 import { SessionGuard } from "@/components/dashboard/session-guard";
 import { useTranslations } from "next-intl";
 
-export const WAP_COLORS = [
+const WAP_COLORS = [
     "#FF0000", "#FF7F00", "#FFFF00", "#00FF00", "#0000FF",
     "#4B0082", "#9400D3", "#FF1493", "#00CED1", "#32CD32",
     "#FFD700", "#FF69B4", "#8B4513", "#2F4F4F", "#696969",
@@ -401,11 +401,11 @@ export default function LabelsPage() {
                     {labels.map((label) => (
                         <Card key={label.id} className="overflow-hidden hover:shadow-md transition-shadow">
                             <div className="h-1.5 w-full" style={{ backgroundColor: label.colorHex }} />
-                            <CardContent className="p-4">
+                            <CardContent className="p-3 sm:p-4">
                                 {/* Label Header Row */}
                                 <div className="flex items-center justify-between gap-2">
                                     <button
-                                        className="flex items-center gap-3 flex-1 min-w-0 text-left"
+                                        className="flex flex-wrap items-center gap-x-2 gap-y-1 flex-1 min-w-0 text-left"
                                         onClick={() => toggleLabelExpand(label.id)}
                                     >
                                         <Tag className="w-4 h-4 shrink-0" style={{ color: label.colorHex }} />

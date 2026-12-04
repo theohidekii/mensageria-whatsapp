@@ -1,6 +1,7 @@
 "use client";
 
 import { SidebarNav } from "./sidebar-nav";
+import { BrandMark } from "@/components/brand/logo";
 import { useSidebar } from "./sidebar-context";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
@@ -32,17 +33,18 @@ export function SidebarShell({ appName, userName, userEmail, version }: SidebarS
             <div className={`border-b border-border/30 transition-all duration-300 ${isCollapsed ? "px-3 py-4" : "px-5 py-5"}`}>
                 {isCollapsed ? (
                     <div className="flex justify-center">
-                        <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary to-blue-500 flex items-center justify-center text-white font-bold text-sm shadow-md">
-                            {appName.charAt(0)}
-                        </div>
+                        <BrandMark />
                     </div>
                 ) : (
-                    <>
-                        <h1 className="text-xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-500">
-                            {appName}
-                        </h1>
-                        <p className="text-[10px] text-muted-foreground mt-0.5 font-medium">{t("tagline")}</p>
-                    </>
+                    <div className="flex items-center gap-2.5">
+                        <BrandMark />
+                        <div>
+                            <h1 className="text-xl font-bold tracking-tight text-foreground leading-tight">
+                                {appName}
+                            </h1>
+                            <p className="text-[10px] text-muted-foreground font-medium">{t("tagline")}</p>
+                        </div>
+                    </div>
                 )}
             </div>
 

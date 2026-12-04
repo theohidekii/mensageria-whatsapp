@@ -152,7 +152,7 @@ export default function ContactListPage() {
                                     {t("totalContacts", { total: meta.total })}
                                 </CardDescription>
                             </div>
-                            <div className="flex items-center gap-2 w-full md:w-auto">
+                            <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
                                 <Select value={limit} onValueChange={(val) => { setLimit(val); setPage(1); }}>
                                     <SelectTrigger className="w-[120px]">
                                         <SelectValue placeholder={t("perPagePlaceholder")} />
@@ -170,7 +170,7 @@ export default function ContactListPage() {
                                     {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                                     <span className="ml-2">{t("exportCsv")}</span>
                                 </Button>
-                                <div className="relative w-full md:w-64">
+                                <div className="relative w-full md:w-64 order-first md:order-none">
                                     <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                                     <Input
                                         placeholder={t("searchPlaceholder")}

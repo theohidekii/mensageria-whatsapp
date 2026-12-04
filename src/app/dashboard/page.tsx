@@ -2,213 +2,182 @@ import { prisma } from "@/lib/prisma";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import {
-    Plus,
-    Wifi,
-    WifiOff,
-    MessageSquare,
-    Bot,
-    Send,
-    Settings,
-    QrCode,
-    ArrowRight,
-    Activity,
-    Zap,
-} from "lucide-react";
+import { Plus, Wifi, WifiOff, UserCheck, UserPlus, Megaphone, AlertTriangle, Send, ArrowRight, QrCode } from "lucide-react";
 
 import { auth } from "@/lib/auth";
 import { getAccessibleSessions } from "@/lib/api-auth";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { clientScope } from "@/lib/clients";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
     const session = await auth();
     if (!session?.user) {
-        redirect("/login");
+        redirect("/auth/login");
     }
-
-    const t = await getTranslations("dashboard");
 
     const sessions = await getAccessibleSessions(session.user.id!, session.user.role || "USER");
+    const waIds = sessions.map((s) => s.sessionId);
 
-    const totalSessions = sessions.length;
-    const connectedSessions = sessions.filter(s => s.status === 'CONNECTED').length;
-    const disconnectedSessions = totalSessions - connectedSessions; // Anything not connected is disconnected
-    const otherSessions = 0;
+    const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
-    // Fetch auto-reply count for accessible sessions
-    let autoReplyCount = 0;
-    try {
-        const sessionIds = sessions.map(s => s.sessionId);
-        if (sessionIds.length > 0) {
-            autoReplyCount = await prisma.autoReply.count({
-                where: { sessionId: { in: sessionIds } }
-            });
-        }
-    } catch {
-        // If auto-reply table doesn't exist yet, just show 0
-    }
+    // Superadmin soma tudo, inclusive disparos de sessões já excluídas
+    const logScope = session.user.role === "SUPERADMIN" ? {} : { sessionId: { in: waIds } };
+    const scope = await clientScope(session.user.id!, session.user.role || "USER");
+    const sentScope = { status: "sent", broadcastLog: logScope };
+    const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+
+    const [totalClients, newClients, broadcastTotals, sentWeek, sentMonth, reached, campaigns] = await Promise.all([
+        prisma.client.count({ where: scope }),
+        prisma.client.count({ where: { ...scope, createdAt: { gte: weekAgo } } }),
+        prisma.broadcastLog.aggregate({ where: logScope, _sum: { sent: true, failed: true }, _count: true }),
+        prisma.broadcastRecipient.count({ where: { ...sentScope, sentAt: { gte: weekAgo } } }),
+        prisma.broadcastRecipient.count({ where: { ...sentScope, sentAt: { gte: monthStart } } }),
+        prisma.broadcastRecipient.groupBy({ by: ["jid"], where: sentScope }),
+        prisma.broadcastLog.findMany({ where: logScope, orderBy: { startedAt: "desc" }, take: 5 }),
+    ]);
+
+    const connected = sessions.filter((s) => s.status === "CONNECTED").length;
+    const disconnected = sessions.length - connected;
+    const sentTotal = broadcastTotals._sum.sent ?? 0;
+    const failed = broadcastTotals._sum.failed ?? 0;
 
     const stats = [
-        {
-            title: t("stats.totalSessions"),
-            value: totalSessions,
-            icon: QrCode,
-            description: t("stats.totalSessionsDesc"),
-            color: "text-blue-600",
-            bg: "bg-blue-50",
-        },
-        {
-            title: t("stats.connected"),
-            value: connectedSessions,
-            icon: Wifi,
-            description: t("stats.connectedDesc"),
-            color: "text-emerald-600",
-            bg: "bg-emerald-50",
-        },
-        {
-            title: t("stats.disconnected"),
-            value: disconnectedSessions,
-            icon: WifiOff,
-            description: t("stats.disconnectedDesc"),
-            color: "text-red-500",
-            bg: "bg-red-50",
-        },
-        {
-            title: t("stats.autoReplyRules"),
-            value: autoReplyCount,
-            icon: Zap,
-            description: t("stats.autoReplyRulesDesc"),
-            color: "text-amber-600",
-            bg: "bg-amber-50",
-        },
+        { title: "Clientes na base", value: totalClients, icon: UserCheck, color: "text-blue-600", bg: "bg-blue-50" },
+        { title: "Novos (últimos 7 dias)", value: newClients, icon: UserPlus, color: "text-indigo-600", bg: "bg-indigo-50" },
+        { title: "Pessoas alcançadas", value: reached.length, icon: Send, color: "text-emerald-600", bg: "bg-emerald-50" },
+        { title: "Envios com falha", value: failed, icon: AlertTriangle, color: "text-red-500", bg: "bg-red-50" },
     ];
 
     const quickActions = [
-        { href: "/dashboard/sessions", label: t("quickActions.newSession"), icon: Plus, description: t("quickActions.newSessionDesc") },
-        { href: "/dashboard/chat", label: t("quickActions.sendMessage"), icon: Send, description: t("quickActions.sendMessageDesc") },
-        { href: "/dashboard/bot-settings", label: t("quickActions.botSettings"), icon: Bot, description: t("quickActions.botSettingsDesc") },
-        { href: "/dashboard/system-monitor", label: t("quickActions.systemMonitor"), icon: Activity, description: t("quickActions.systemMonitorDesc") },
+        { href: "/dashboard/sessions", label: "Conectar WhatsApp", icon: QrCode, description: "Ler o QR Code e verificar a conexão" },
+        { href: "/dashboard/clients", label: "Ver clientes", icon: UserCheck, description: "Pesquisar e exportar a base" },
+        { href: "/dashboard/broadcast", label: "Nova campanha", icon: Megaphone, description: "Preparar oferta com imagem e texto" },
     ];
 
     return (
         <div className="space-y-8">
-            {/* Header */}
             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
                 <div>
-                    <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">{t("title")}</h2>
-                    <p className="text-sm text-slate-500 mt-1">{t("subtitle")}</p>
+                    <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Visão geral</h2>
+                    <p className="text-sm text-slate-500 mt-1">Resumo da conexão, dos clientes e das ofertas enviadas.</p>
                 </div>
                 <Link href="/dashboard/sessions">
-                    <Button size="sm" className="gap-2">
-                        <Plus className="h-4 w-4" /> {t("addSession")}
+                    <Button className="shadow-sm">
+                        <Plus className="h-4 w-4" /> Conectar WhatsApp
                     </Button>
                 </Link>
             </div>
 
-            {/* Stats Grid */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                {stats.map((stat) => {
-                    const Icon = stat.icon;
-                    return (
-                        <Card key={stat.title} className="glass-panel border-border/50 shadow-sm hover:shadow-md hover:shadow-primary/5 transition-all duration-300">
-                            <CardContent className="p-4 sm:p-5">
-                                <div className="flex items-start justify-between">
-                                    <div className="space-y-1">
-                                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{stat.title}</p>
-                                        <p className="text-2xl sm:text-3xl font-extrabold text-foreground">{stat.value}</p>
-                                        <p className="text-xs text-muted-foreground/70">{stat.description}</p>
-                                    </div>
-                                    <div className={`${stat.bg} p-2.5 rounded-xl border object-contain border-white/20 dark:border-white/10 shadow-sm`}>
-                                        <Icon className={`h-5 w-5 ${stat.color}`} />
-                                    </div>
+            {/* Mensagens enviadas pelo sistema */}
+            <Card className="border-0 shadow-md bg-gradient-to-br from-primary to-blue-500 text-white">
+                <CardContent className="p-5 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+                    <div>
+                        <p className="text-sm font-medium text-white/80 flex items-center gap-2">
+                            <Send className="h-4 w-4" /> Mensagens enviadas aos clientes
+                        </p>
+                        <p className="text-5xl sm:text-6xl font-black tracking-tight mt-2">{sentTotal.toLocaleString("pt-BR")}</p>
+                        <p className="text-xs text-white/80 mt-1">em {broadcastTotals._count.toLocaleString("pt-BR")} disparo(s) feitos pelo sistema</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 sm:min-w-[240px]">
+                        <div className="rounded-lg bg-white/15 p-3">
+                            <p className="text-2xl font-bold">{sentWeek.toLocaleString("pt-BR")}</p>
+                            <p className="text-xs text-white/80">últimos 7 dias</p>
+                        </div>
+                        <div className="rounded-lg bg-white/15 p-3">
+                            <p className="text-2xl font-bold">{sentMonth.toLocaleString("pt-BR")}</p>
+                            <p className="text-xs text-white/80">neste mês</p>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+
+            {campaigns.length > 0 && (
+                <Card className="border-slate-200 shadow-sm">
+                    <CardHeader className="pb-3">
+                        <CardTitle className="text-base">Últimos disparos</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                        {campaigns.map((c) => (
+                            <div key={c.id} className="space-y-1">
+                                <div className="flex justify-between gap-3 text-sm">
+                                    <span className="text-slate-600">{c.startedAt.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" })}</span>
+                                    <span className="font-semibold text-slate-900">
+                                        {c.sent} de {c.total} enviadas
+                                        {c.failed > 0 && <span className="text-red-500 font-normal"> · {c.failed} falha(s)</span>}
+                                    </span>
                                 </div>
-                            </CardContent>
-                        </Card>
-                    );
-                })}
-            </div>
-
-            {/* Quick Actions */}
-            <div>
-                <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">{t("quickActions.title")}</h3>
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                    {quickActions.map((action) => {
-                        const Icon = action.icon;
-                        return (
-                            <Link key={action.href} href={action.href}>
-                                <Card className="glass-panel border-border/50 shadow-sm hover:shadow-md hover:shadow-primary/10 hover:-translate-y-0.5 transition-all duration-300 group cursor-pointer h-full">
-                                    <CardContent className="p-4 flex items-center gap-3">
-                                        <div className="bg-muted/50 p-2.5 rounded-xl group-hover:bg-primary transition-colors border border-border/50 shadow-sm">
-                                            <Icon className="h-5 w-5 text-muted-foreground group-hover:text-primary-foreground transition-colors" />
-                                        </div>
-                                        <div className="min-w-0">
-                                            <p className="text-sm font-semibold text-foreground truncate">{action.label}</p>
-                                            <p className="text-xs text-muted-foreground/80 truncate">{action.description}</p>
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            </Link>
-                        );
-                    })}
-                </div>
-            </div>
-
-            {/* Sessions List */}
-            <div>
-                <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest">{t("sessions.title")}</h3>
-                    <Link href="/dashboard/sessions" className="text-xs text-primary hover:text-primary/80 font-medium flex items-center gap-1 transition-colors">
-                        {t("sessions.viewAll")} <ArrowRight size={14} />
-                    </Link>
-                </div>
-
-                {sessions.length === 0 ? (
-                    <Card className="border-dashed border-2 border-slate-200 shadow-none">
-                        <CardContent className="py-12 text-center">
-                            <div className="bg-slate-100 h-12 w-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                                <QrCode className="h-6 w-6 text-slate-400" />
+                                <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                                    <div className="h-full bg-primary" style={{ width: `${c.total ? Math.round((c.sent / c.total) * 100) : 0}%` }} />
+                                </div>
                             </div>
-                            <p className="text-sm font-medium text-slate-600 mb-1">{t("sessions.emptyTitle")}</p>
-                            <p className="text-xs text-slate-400 mb-4">{t("sessions.emptyDescription")}</p>
-                            <Link href="/dashboard/sessions">
-                                <Button size="sm" variant="outline" className="gap-2">
-                                    <Plus className="h-4 w-4" /> {t("sessions.createSession")}
-                                </Button>
-                            </Link>
+                        ))}
+                    </CardContent>
+                </Card>
+            )}
+
+            {/* Estado da conexão */}
+            <Card className="border-slate-200 shadow-sm">
+                <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5">
+                    <div className="flex items-center gap-3">
+                        <div className={`h-10 w-10 rounded-full flex items-center justify-center ${connected > 0 ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-500"}`}>
+                            {connected > 0 ? <Wifi className="h-5 w-5" /> : <WifiOff className="h-5 w-5" />}
+                        </div>
+                        <div>
+                            <p className="text-sm font-semibold text-slate-900">
+                                {connected > 0 ? "WhatsApp conectado" : "WhatsApp desconectado"}
+                            </p>
+                            <p className="text-xs text-slate-500">
+                                {sessions.length === 0
+                                    ? "Nenhuma conexão cadastrada"
+                                    : `${connected} conectada(s) de ${sessions.length}${disconnected > 0 ? ` · ${disconnected} desconectada(s)` : ""}`}
+                            </p>
+                        </div>
+                    </div>
+                    <Link href="/dashboard/sessions" className="text-sm font-medium text-primary inline-flex items-center gap-1">
+                        Ver conexão <ArrowRight size={14} />
+                    </Link>
+                </CardContent>
+            </Card>
+
+            {/* Indicadores */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {stats.map((stat) => (
+                    <Card key={stat.title} className="border-slate-200 shadow-sm">
+                        <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                            <CardTitle className="text-sm font-medium text-slate-500">{stat.title}</CardTitle>
+                            <div className={`p-2 rounded-lg ${stat.bg} ${stat.color}`}>
+                                <stat.icon className="h-4 w-4" />
+                            </div>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold text-slate-900">{stat.value.toLocaleString("pt-BR")}</div>
                         </CardContent>
                     </Card>
-                ) : (
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        {sessions.map(s => {
-                            const isConnected = s.status === 'CONNECTED';
-                            const isDisconnected = !isConnected;
+                ))}
+            </div>
 
-                            return (
-                                <Link key={s.id} href={`/dashboard/sessions/${s.sessionId}`}>
-                                    <Card className="glass-panel border-border/50 shadow-sm hover:shadow-md hover:shadow-primary/5 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer h-full">
-                                        <CardContent className="p-4">
-                                            <div className="flex items-start justify-between mb-2">
-                                                <div className="min-w-0 flex-1">
-                                                    <p className="text-sm font-bold text-foreground truncate">{s.name}</p>
-                                                    <p className="text-xs text-muted-foreground font-mono truncate mt-1">{s.sessionId}</p>
-                                                </div>
-                                                <div className={`flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-full flex-shrink-0
-                                                    ${isConnected ? 'bg-emerald-50 text-emerald-700' : isDisconnected ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600'}
-                                                `}>
-                                                    <span className={`h-1.5 w-1.5 rounded-full ${isConnected ? 'bg-emerald-500' : isDisconnected ? 'bg-red-400' : 'bg-amber-400'}`} />
-                                                    {s.status}
-                                                </div>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                </Link>
-                            );
-                        })}
-                    </div>
-                )}
+            {/* Ações rápidas */}
+            <div>
+                <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">Ações rápidas</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {quickActions.map((action) => (
+                        <Link key={action.href} href={action.href}>
+                            <Card className="h-full hover:border-primary/40 hover:shadow-md transition-all cursor-pointer border-slate-200">
+                                <CardHeader>
+                                    <div className="flex items-center gap-3">
+                                        <div className="p-2 rounded-lg bg-slate-100 text-slate-700">
+                                            <action.icon className="h-5 w-5" />
+                                        </div>
+                                        <CardTitle className="text-base">{action.label}</CardTitle>
+                                    </div>
+                                    <CardDescription>{action.description}</CardDescription>
+                                </CardHeader>
+                            </Card>
+                        </Link>
+                    ))}
+                </div>
             </div>
         </div>
     );

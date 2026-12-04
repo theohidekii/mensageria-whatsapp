@@ -67,44 +67,23 @@ export const navGroups: NavGroup[] = [
         items: [
             { href: "/dashboard/chat", key: "chat", icon: MessageSquare },
             { href: "/dashboard/broadcast", key: "broadcast", icon: Megaphone },
-            { href: "/dashboard/interactive", key: "interactive", icon: Sparkles },
-            { href: "/dashboard/sticker", key: "sticker", icon: ImageIcon },
+            { href: "/dashboard/media", key: "media", icon: HardDrive },
         ],
     },
     {
         key: "contacts",
         items: [
+            { href: "/dashboard/clients", key: "clients", icon: UserCheck },
             { href: "/dashboard/contacts", key: "contacts", icon: UserCheck },
             { href: "/dashboard/groups", key: "groups", icon: Users },
             { href: "/dashboard/labels", key: "labels", icon: Tag },
         ],
     },
     {
-        key: "automation",
-        items: [
-            { href: "/dashboard/bot-settings", key: "botSettings", icon: Bot },
-            { href: "/dashboard/autoreply", key: "autoReply", icon: MessageCircleReply },
-            { href: "/dashboard/profile", key: "botProfile", icon: UserCircle },
-            { href: "/dashboard/scheduler", key: "scheduler", icon: CalendarClock },
-            { href: "/dashboard/webhooks", key: "webhooks", icon: Webhook },
-        ],
-    },
-    {
-        key: "developer",
-        items: [
-            { href: "/docs", key: "apiDocs", icon: FileText },
-            { href: "/swagger", key: "swagger", icon: Code, external: true },
-        ],
-    },
-    {
         key: "administration",
         items: [
-            { href: "/dashboard/media", key: "media", icon: HardDrive },
-            { href: "/dashboard/sessions/access", key: "sessionAccess", icon: UserPlus },
             { href: "/dashboard/users", key: "users", icon: Users, superadminOnly: true },
             { href: "/dashboard/settings", key: "settings", icon: Settings },
-            { href: "/dashboard/system-monitor", key: "systemMonitor", icon: Activity, superadminOnly: true },
-            { href: "/dashboard/notifications", key: "notifications", icon: Bell, superadminOnly: true },
         ],
     },
 ];

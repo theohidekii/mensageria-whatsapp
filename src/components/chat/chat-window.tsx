@@ -28,7 +28,6 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { getChatMessages, sendChatMessage, sendMediaMessage } from "@/app/dashboard/chat/actions";
 import { useSocket } from "./socket-context";
-import { InteractiveMessageDialog } from "./interactive-message-dialog";
 import { useTranslations } from "next-intl";
 
 interface Message {
@@ -234,8 +233,6 @@ export function ChatWindow({ sessionId, jid, name, onBack }: ChatWindowProps) {
     // Context menu state
     const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
 
-    // Interactive message dialog state
-    const [interactiveDialogOpen, setInteractiveDialogOpen] = useState(false);
 
     const { getSocket, joinSession } = useSocket();
     const getDateLabel = useDateLabel();
@@ -706,23 +703,9 @@ export function ChatWindow({ sessionId, jid, name, onBack }: ChatWindowProps) {
                                 <Button variant="ghost" size="sm" className="justify-start gap-2 h-8 text-xs" onClick={() => triggerUpload('video')}><Video className="h-3.5 w-3.5 text-purple-500" /> {t("video")}</Button>
                                 <Button variant="ghost" size="sm" className="justify-start gap-2 h-8 text-xs" onClick={() => triggerUpload('audio')}><Music className="h-3.5 w-3.5 text-orange-500" /> {t("audio")}</Button>
                                 <Button variant="ghost" size="sm" className="justify-start gap-2 h-8 text-xs" onClick={() => triggerUpload('document')}><FileText className="h-3.5 w-3.5 text-emerald-500" /> {t("document")}</Button>
-                                <div className="my-1 border-t border-border/30" />
-                                <Button variant="ghost" size="sm" className="justify-start gap-2 h-8 text-xs text-amber-600 dark:text-amber-400 hover:text-amber-500 hover:bg-amber-500/10 font-medium" onClick={() => setInteractiveDialogOpen(true)}>
-                                    <Sparkles className="h-3.5 w-3.5 text-amber-500" /> {t("interactiveAndTest")}
-                                </Button>
                             </div>
                         </PopoverContent>
                     </Popover>
-
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-9 w-9 rounded-full shrink-0 text-amber-500/80 hover:text-amber-500 hover:bg-amber-500/10"
-                        title={t("interactiveTitle")}
-                        onClick={() => setInteractiveDialogOpen(true)}
-                    >
-                        <Sparkles className="h-4.5 w-4.5" />
-                    </Button>
 
                     <div className="flex-1">
                         {/* Reply preview bar */}
@@ -745,18 +728,6 @@ export function ChatWindow({ sessionId, jid, name, onBack }: ChatWindowProps) {
                     <Button onClick={handleSend} disabled={!input.trim()} size="icon" className="h-9 w-9 rounded-full shrink-0"><Send className="h-4 w-4" /></Button>
                 </div>
             </div>
-
-            {/* Interactive Message & Test Trigger Dialog */}
-            <InteractiveMessageDialog
-                open={interactiveDialogOpen}
-                onOpenChange={setInteractiveDialogOpen}
-                sessionId={sessionId}
-                jid={jid}
-                recipientName={displayName}
-                onSuccess={() => {
-                    setTimeout(() => fetchMessages(), 600);
-                }}
-            />
 
             {/* Media Send Confirmation Dialog */}
             <Dialog open={!!pendingMedia} onOpenChange={(open) => { if (!open) closeMediaConfirm(); }}>

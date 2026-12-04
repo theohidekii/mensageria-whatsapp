@@ -82,7 +82,8 @@
       "users": "Users",
       "settings": "Settings",
       "systemMonitor": "System Monitor",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "clients": "Clients"
     }
   },
   "notifications": {

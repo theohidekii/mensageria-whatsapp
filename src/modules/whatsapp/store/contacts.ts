@@ -1,3 +1,4 @@
+import { chatDate } from "@/lib/conversation-numbers";
 import { prisma } from "@/lib/prisma";
 import type { WASocket } from "@whiskeysockets/baileys";
 import { logger } from "@/lib/logger";
@@ -72,6 +73,7 @@ export function bindContactSync(sock: WASocket, sessionId: string) {
         for (const chat of chats) {
             try {
                 if (!chat.id || chat.id.includes('@g.us') || chat.id.includes('@broadcast')) continue;
+                const lastChatAt = chatDate((chat as any).conversationTimestamp) ?? undefined;
                 
                 await prisma.contact.upsert({
                     where: { sessionId_jid: { sessionId: dbSessionId, jid: chat.id } },
@@ -79,10 +81,12 @@ export function bindContactSync(sock: WASocket, sessionId: string) {
                         sessionId: dbSessionId,
                         jid: chat.id,
                         name: chat.name || undefined,
-                        notify: (chat as any).notify || undefined
+                        notify: (chat as any).notify || undefined,
+                        lastChatAt
                     },
                     update: {
-                        name: chat.name || undefined
+                        name: chat.name || undefined,
+                        lastChatAt
                     }
                 });
             } catch (e) {

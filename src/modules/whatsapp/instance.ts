@@ -82,6 +82,19 @@ export class WhatsAppInstance {
         const { state, saveCreds } = await usePrismaAuthState(this.sessionId);
         const version = await resolveWaWebVersion();
 
+        // Encerra o socket anterior antes de criar outro. Sem isso, reconexões
+        // deixam dois sockets ativos com as mesmas credenciais e o WhatsApp
+        // derruba um deles com "conflict: replaced" em loop.
+        if (this.socket) {
+            try {
+                this.socket.ev.removeAllListeners("connection.update");
+                this.socket.end(undefined);
+            } catch (e) {
+                logger.warn("Instance", `Failed to close previous socket: ${(e as Error)?.message}`);
+            }
+            this.socket = null;
+        }
+
         this.socket = makeWASocket({
             ...(version ? { version } : {}),
             logger: pino({ level: process.env.BAILEYS_LOG_LEVEL || "error" }) as any,

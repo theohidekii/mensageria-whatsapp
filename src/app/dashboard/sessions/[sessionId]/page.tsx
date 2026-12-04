@@ -126,7 +126,10 @@ export default function SessionDetailPage() {
 
         // Fetch metrics periodically
         fetchMetrics();
-        const metricsInterval = setInterval(fetchMetrics, 3000);
+        // Métricas a cada 15 s, e só com a aba visível (o socket já envia o status em tempo real)
+        const metricsInterval = setInterval(() => {
+            if (document.visibilityState === "visible") fetchMetrics();
+        }, 15000);
 
         return () => {
             socketInstance.disconnect();

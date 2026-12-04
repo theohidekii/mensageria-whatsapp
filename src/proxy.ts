@@ -15,7 +15,9 @@ export async function proxy(request: NextRequest) {
     // Allow Next.js internals and favicon only
     if (
         pathname.startsWith("/_next") ||
-        pathname === "/favicon.ico"
+        pathname === "/favicon.ico" ||
+        pathname === "/manifest.webmanifest" ||
+        pathname === "/icon"
     ) {
         return NextResponse.next();
     }

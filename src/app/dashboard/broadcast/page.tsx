@@ -52,6 +52,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useSession } from "@/components/dashboard/session-provider";
+import { SavedLists } from "@/components/dashboard/saved-lists";
 import { SessionGuard } from "@/components/dashboard/session-guard";
 import { useSocket } from "@/components/chat/socket-context";
 import { useTranslations } from "next-intl";
@@ -304,7 +305,7 @@ export default function BroadcastPage() {
                 setHistory(data.data || []);
             }
         } catch (e) {
-            console.error("Failed to fetch broadcast history", e);
+            console.warn("Failed to fetch broadcast history", e); // servidor indisponível ou reiniciando
         } finally {
             setHistoryLoading(false);
         }
@@ -321,7 +322,7 @@ export default function BroadcastPage() {
                 setTemplates(data.data || []);
             }
         } catch (e) {
-            console.error("Failed to fetch templates", e);
+            console.warn("Failed to fetch templates", e); // servidor indisponível ou reiniciando
         } finally {
             setTemplatesLoading(false);
         }
@@ -716,7 +717,7 @@ export default function BroadcastPage() {
                             {/* Recipients Card (4 cols) */}
                             <Card className="lg:col-span-5 flex flex-col">
                                 <CardHeader className="pb-3">
-                                    <div className="flex items-start justify-between gap-2">
+                                    <div className="flex flex-col sm:flex-row items-start justify-between gap-2">
                                         <div>
                                             <CardTitle>{t("recipientsTitle")}</CardTitle>
                                             <CardDescription className="text-xs">{t("recipientsDescription")}</CardDescription>
@@ -748,10 +749,16 @@ export default function BroadcastPage() {
                                     </div>
                                 </CardHeader>
                                 <CardContent className="space-y-4 flex-1 flex flex-col">
+                                    <SavedLists
+                                        sessionId={sessionId || ""}
+                                        disabled={loading}
+                                        onSelect={(numbers) => setContacts(numbers.join("\n"))}
+                                    />
+
                                     <div className="space-y-2 flex-1 flex flex-col">
                                         <Label>{t("targetLabel")}</Label>
                                         <Textarea
-                                            placeholder={"628123456789\n628987654321"}
+                                            placeholder={"5561999999999\n5511988888888"}
                                             className="min-h-[220px] font-mono text-sm flex-1"
                                             value={contacts}
                                             onChange={e => setContacts(e.target.value)}

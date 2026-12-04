@@ -3,8 +3,6 @@ import { Navbar } from "@/components/dashboard/navbar";
 import { SessionProvider } from "@/components/dashboard/session-provider";
 import { SidebarProvider } from "@/components/dashboard/sidebar-context";
 import { SidebarShell } from "@/components/dashboard/sidebar-shell";
-import { UpdateChecker } from "@/components/dashboard/update-checker";
-import { RegistrationWarning } from "@/components/dashboard/registration-warning";
 import { prisma } from "@/lib/prisma";
 import { Toaster } from "sonner";
 import pkg from "../../../package.json";
@@ -18,17 +16,11 @@ export default async function DashboardLayout({
     const session = await auth();
     // @ts-ignore
     const systemConfig = await prisma.systemConfig.findUnique({ where: { id: "default" } });
-    const appName = systemConfig?.appName || "WA-AKG";
-    const registrationEnabled = systemConfig?.enableRegistration ?? true;
+    const appName = systemConfig?.appName || "Mensageria";
 
     return (
         <SessionProvider>
             <SidebarProvider>
-                <UpdateChecker />
-                <RegistrationWarning
-                    role={session?.user?.role as string}
-                    registrationEnabled={registrationEnabled}
-                />
                 <div className="flex h-screen bg-background relative overflow-hidden" suppressHydrationWarning={true}>
                     {/* Subtle ambient background */}
                     <div className="absolute inset-0 overflow-hidden pointer-events-none z-0" suppressHydrationWarning={true}>

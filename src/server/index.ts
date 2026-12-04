@@ -99,6 +99,11 @@ app.prepare().then(async () => {
   waManager.setup(io);
   waManager.loadSessions();
 
+  // Base de clientes: inclui os números novos a cada minuto
+  const syncClientBase = () => import("../lib/clients").then(m => m.syncAllClients()).catch(e => logger.error("Clients", "Sync failed", e));
+  setTimeout(syncClientBase, 15_000);
+  setInterval(syncClientBase, 60_000);
+
   // Start Scheduler
   import("../modules/whatsapp/scheduler").then(m => m.startScheduler());
 

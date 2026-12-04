@@ -191,39 +191,6 @@ export default function SettingsPage() {
                 </CardContent>
             </Card>
 
-            {/* System Updates */}
-            <Card>
-                <CardHeader>
-                    <CardTitle>{t("systemUpdatesTitle")}</CardTitle>
-                    <CardDescription>{t("systemUpdatesDesc")}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Button
-                        variant="outline"
-                        className="w-full"
-                        onClick={async () => {
-                            setSystemLoading(true);
-                            try {
-                                const res = await fetch("/api/system/check-updates", { method: "POST" });
-                                const data = await res.json();
-                                if (data.status) {
-                                    toast.success(data.message || "Check complete!");
-                                } else {
-                                    toast.error(data.message || "Failed to check updates");
-                                }
-                            } catch (e) {
-                                toast.error(t("checkUpdatesError"));
-                            } finally {
-                                setSystemLoading(false);
-                            }
-                        }}
-                        disabled={systemLoading}
-                    >
-                        <RefreshCw className={`mr-2 h-4 w-4 ${systemLoading ? 'animate-spin' : ''}`} />
-                        {t("checkUpdates")}
-                    </Button>
-                </CardContent>
-            </Card>
         </div>
     );
 }

@@ -14,7 +14,7 @@ export const contentType = "image/png";
 // Image generation
 export default async function Icon() {
     // Default config
-    let letter = "W";
+    let letter = "M";
     let color = "#16a34a"; // green-600
 
     try {

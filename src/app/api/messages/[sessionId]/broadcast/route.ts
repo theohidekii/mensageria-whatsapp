@@ -10,7 +10,7 @@ import crypto from "crypto";
 import { existsSync } from "fs";
 import { writeFile, readFile, mkdir } from "fs/promises";
 
-export const normalizeBroadcastJid = sanitizePhoneToJid;
+const normalizeBroadcastJid = sanitizePhoneToJid;
 
 const MEDIA_DIR = path.join(process.cwd(), "data", "media");
 

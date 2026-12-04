@@ -202,18 +202,18 @@ export function SessionManager({ user }: { user: any }) {
                             <Table>
                                 <TableHeader>
                                     <TableRow className="hover:bg-transparent">
-                                        <TableHead className="px-5 text-xs uppercase tracking-wider font-semibold">{t("colDevice")}</TableHead>
+                                        <TableHead className="px-3 sm:px-5 text-xs uppercase tracking-wider font-semibold">{t("colDevice")}</TableHead>
                                         <TableHead className="text-xs uppercase tracking-wider font-semibold">{t("colStatus")}</TableHead>
-                                        <TableHead className="text-xs uppercase tracking-wider font-semibold">{t("colOwner")}</TableHead>
-                                        <TableHead className="text-right px-5 text-xs uppercase tracking-wider font-semibold">{t("colActions")}</TableHead>
+                                        <TableHead className="hidden sm:table-cell text-xs uppercase tracking-wider font-semibold">{t("colOwner")}</TableHead>
+                                        <TableHead className="text-right px-3 sm:px-5 text-xs uppercase tracking-wider font-semibold">{t("colActions")}</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     {sessions.map(session => (
                                         <TableRow key={session.id} className="hover:bg-muted/20 dark:hover:bg-muted/5 transition-colors">
-                                            <TableCell className="px-5 py-3 font-medium">
+                                            <TableCell className="px-3 sm:px-5 py-3 font-medium">
                                                 <div className="font-semibold text-slate-800 dark:text-slate-200 text-sm">{session.name}</div>
-                                                <div className="text-[11px] text-muted-foreground font-mono mt-0.5">{session.sessionId}</div>
+                                                <div className="text-[11px] text-muted-foreground font-mono mt-0.5 max-w-[90px] sm:max-w-none truncate">{session.sessionId}</div>
                                             </TableCell>
                                             <TableCell className="py-3">
                                                 <Badge 
@@ -230,7 +230,7 @@ export function SessionManager({ user }: { user: any }) {
                                                     {session.status}
                                                 </Badge>
                                             </TableCell>
-                                            <TableCell className="py-3">
+                                            <TableCell className="hidden sm:table-cell py-3">
                                                 {session.user ? (
                                                     <div className="leading-tight">
                                                         <div className="font-semibold text-slate-700 dark:text-slate-300 text-xs">{session.user.name || t("noName")}</div>
@@ -240,15 +240,15 @@ export function SessionManager({ user }: { user: any }) {
                                                     <span className="text-xs text-muted-foreground/50">-</span>
                                                 )}
                                             </TableCell>
-                                            <TableCell className="py-3 text-right px-5">
-                                                <div className="flex items-center justify-end gap-2">
+                                            <TableCell className="py-3 text-right px-3 sm:px-5">
+                                                <div className="flex flex-col sm:flex-row items-end sm:items-center justify-end gap-2">
                                                     <Button 
                                                         variant="outline" 
                                                         size="sm" 
                                                         className="h-8 px-2.5 text-xs rounded-lg hover:bg-primary/5 transition-colors border-border/50"
                                                         onClick={() => router.push(`/dashboard/sessions/access?session=${session.sessionId}`)}
                                                     >
-                                                        <UserPlus className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" /> {t("share")}
+                                                        <UserPlus className="h-3.5 w-3.5 sm:mr-1.5 text-muted-foreground" /> <span className="sr-only sm:not-sr-only">{t("share")}</span>
                                                     </Button>
                                                     <Button 
                                                         variant="outline" 
@@ -256,7 +256,7 @@ export function SessionManager({ user }: { user: any }) {
                                                         className="h-8 px-2.5 text-xs rounded-lg hover:bg-primary/5 transition-colors border-border/50"
                                                         onClick={() => handleManageSession(session.sessionId)}
                                                     >
-                                                        <Settings className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" /> {t("manage")}
+                                                        <Settings className="h-3.5 w-3.5 sm:mr-1.5 text-muted-foreground" /> <span className="sr-only sm:not-sr-only">{t("manage")}</span>
                                                     </Button>
                                                 </div>
                                             </TableCell>

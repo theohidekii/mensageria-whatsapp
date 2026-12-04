@@ -1,6 +1,6 @@
 {
   "common": {
-    "tagline": "Gateway de WhatsApp",
+    "tagline": "Envio de ofertas",
     "user": "Usuário",
     "signOut": "Sair",
     "collapse": "Recolher",
@@ -82,7 +82,8 @@
       "users": "Usuários",
       "settings": "Configurações",
       "systemMonitor": "Monitor do Sistema",
-      "notifications": "Notificações"
+      "notifications": "Notificações",
+      "clients": "Clientes"
     }
   },
   "notifications": {
