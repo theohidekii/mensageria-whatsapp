@@ -27,8 +27,8 @@ Projeto baseado no [WA-AKG](https://github.com/mrifqidaffaaditya/WA-AKG), de Adi
 1. Baixe o projeto e instale as dependências:
 
    ```bash
-   git clone <endereco-deste-repositorio>
-   cd <pasta-do-repositorio>
+   git clone https://github.com/theohidekii/mensageria-whatsapp.git
+   cd mensageria-whatsapp
    npm install
    ```
 
